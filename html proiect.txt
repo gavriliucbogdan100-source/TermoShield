@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="ro" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TermoScan & EcoCazan Moldova | Eficiență Energetică & Încălzire 100% Electrică</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js pentru grafice ROI și Statistici -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome pentru iconițe -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Tranziții fluide între tab-uri */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .tab-panel-active {
+            animation: fadeSlideUp 0.28s ease-out forwards;
+        }
+
+        /* Animație pulse pentru markerele termice */
+        @keyframes pulseHotspot {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.09); }
+        }
+        .hotspot-marker {
+            animation: pulseHotspot 2.2s infinite ease-in-out;
+            touch-action: none;
+            user-select: none;
+        }
+        .hotspot-marker:active {
+            animation: none;
+            transform: translate(-50%, -50%) scale(1.16);
+            z-index: 45;
+        }
+
+        /* Filtre vizuale termoviziune */
+        .filter-thermal {
+            filter: contrast(165%) saturate(260%) hue-rotate(195deg) brightness(108%);
+        }
+        .filter-insulated {
+            filter: contrast(115%) saturate(135%) hue-rotate(85deg) brightness(95%);
+        }
+        .filter-normal {
+            filter: none;
+        }
+
+        .demo-thermal-bg {
+            background: linear-gradient(135deg, #1e1b4b 0%, #581c87 35%, #b91c1c 70%, #f59e0b 100%);
+        }
+
+        /* Eliminare scroll orizontal */
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+
+        /* Print deviz */
+        @media print {
+            body * { visibility: hidden; }
+            #quote-modal-card, #quote-modal-card * { visibility: visible; }
+            #quote-modal-card { position: fixed; inset: 0; width: 100%; background: white; color: black; }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col pb-24 md:pb-8">
+
+    <!-- TOP HEADER FULL-WIDTH (DESKTOP & MOBIL) -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
+                <!-- Brand -->
+                <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="switchTab('scanner')">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-orange-500 via-red-500 to-emerald-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-orange-500/20">
+                        <i class="fa-solid fa-temperature-half"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-base sm:text-xl tracking-tight text-white">TermoScan</span>
+                            <span class="font-extrabold text-base sm:text-xl text-emerald-400">&amp; EcoCazan</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 hidden sm:block">Audit Termografic &amp; Încălzire 100% Electrică • Moldova</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Icon Navigation Bar -->
+                <nav aria-label="Navigare principală" class="hidden md:flex items-center gap-2 bg-slate-950/80 p-1.5 rounded-2xl border border-slate-800">
+                    <button type="button" onclick="switchTab('scanner')" id="nav-top-scanner" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2.5 transition bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-md">
+                        <i class="fa-solid fa-camera-retro text-base"></i>
+                        <span>1. Scanner Termic</span>
+                    </button>
+
+                    <button type="button" onclick="switchTab('boilers')" id="nav-top-boilers" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 transition text-slate-300 hover:text-white hover:bg-slate-800">
+                        <i class="fa-solid fa-bolt text-amber-400 text-base"></i>
+                        <span>2. Cazane Electrice</span>
+                    </button>
+
+                    <button type="button" onclick="switchTab('roi')" id="nav-top-roi" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 transition text-slate-300 hover:text-white hover:bg-slate-800">
+                        <i class="fa-solid fa-calculator text-emerald-400 text-base"></i>
+                        <span>3. Calculator ROI</span>
+                    </button>
+
+                    <button type="button" onclick="switchTab('problem')" id="nav-top-problem" class="nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 transition text-slate-300 hover:text-white hover:bg-slate-800">
+                        <i class="fa-solid fa-chart-pie text-cyan-400 text-base"></i>
+                        <span>4. Date RM &amp; Audit</span>
+                    </button>
+                </nav>
+
+                <!-- Buton Rapid Solicitare Audit -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="hidden xl:inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Echipă Mobilă RM
+                    </span>
+                    <button type="button" onclick="switchTab('problem', true)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm transition shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-file-signature"></i>
+                        <span>Solicită Audit</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HUB SELECTOR CU ICONIȚE MARI (ACCES DIRECT ÎN FIECARE MODUL SEPARAT) -->
+    <section class="bg-slate-900/60 border-b border-slate-800/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                    <i class="fa-solid fa-grip text-emerald-400"></i> Alege Modulul de Lucru (Click pe iconiță pentru a deschide separat)
+                </span>
+                <span id="active-module-indicator" class="text-xs font-semibold text-orange-400 hidden sm:inline">
+                    Activ: Scanner Termic AR &amp; Auto-Detecție
+                </span>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <!-- Card Icon 1: Scanner Termic -->
+                <button type="button" onclick="switchTab('scanner')" id="hub-card-scanner" class="hub-card text-left p-3.5 sm:p-4 rounded-2xl border-2 border-orange-500 bg-slate-900 shadow-lg shadow-orange-500/10 transition flex items-center gap-3.5 group">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 text-white flex items-center justify-center text-xl sm:text-2xl shrink-0 shadow-md group-hover:scale-105 transition">
+                        <i class="fa-solid fa-temperature-arrow-down"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-bold uppercase text-orange-400">Pasul 1 • Cameră AR</div>
+                        <div class="font-extrabold text-sm sm:text-base text-white truncate">Scanner Aer Rece</div>
+                        <div class="text-xs text-slate-400 truncate hidden sm:block">Detecție auto rece/cald</div>
+                    </div>
+                </button>
+
+                <!-- Card Icon 2: Cazane 100% Electrice -->
+                <button type="button" onclick="switchTab('boilers')" id="hub-card-boilers" class="hub-card text-left p-3.5 sm:p-4 rounded-2xl border border-slate-800 bg-slate-900/70 hover:bg-slate-900 hover:border-amber-500/60 transition flex items-center gap-3.5 group">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center text-xl sm:text-2xl shrink-0 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-bolt-lightning"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-bold uppercase text-amber-400">Pasul 2 • 99.8% Randament</div>
+                        <div class="font-extrabold text-sm sm:text-base text-white truncate">Cazane Electrice</div>
+                        <div class="text-xs text-slate-400 truncate hidden sm:block">4 modele + 6 moduri smart</div>
+                    </div>
+                </button>
+
+                <!-- Card Icon 3: Calculator ROI -->
+                <button type="button" onclick="switchTab('roi')" id="hub-card-roi" class="hub-card text-left p-3.5 sm:p-4 rounded-2xl border border-slate-800 bg-slate-900/70 hover:bg-slate-900 hover:border-emerald-500/60 transition flex items-center gap-3.5 group">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-xl sm:text-2xl shrink-0 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-bold uppercase text-emerald-400">Pasul 3 • Economii MDL</div>
+                        <div class="font-extrabold text-sm sm:text-base text-white truncate">Calculator ROI</div>
+                        <div class="text-xs text-slate-400 truncate hidden sm:block">Amortizare pe 10 ani</div>
+                    </div>
+                </button>
+
+                <!-- Card Icon 4: Problema & Soluția RM -->
+                <button type="button" onclick="switchTab('problem')" id="hub-card-problem" class="hub-card text-left p-3.5 sm:p-4 rounded-2xl border border-slate-800 bg-slate-900/70 hover:bg-slate-900 hover:border-cyan-500/60 transition flex items-center gap-3.5 group">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 flex items-center justify-center text-xl sm:text-2xl shrink-0 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-house-circle-check"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-bold uppercase text-cyan-400">Pasul 4 • Moldova 🇲🇩</div>
+                        <div class="font-extrabold text-sm sm:text-base text-white truncate">Problema &amp; Deviz</div>
+                        <div class="text-xs text-slate-400 truncate hidden sm:block">Date RM + Programare</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONȚINUT PRINCIPAL FULL-WIDTH (DOAR UN SINGUR MODUL VIZIBIL LA UN MOMENT DAT) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: SCANNER TERMIC (CAMERĂ REALĂ + AUTO-DETECȚIE RECE / CALD)      -->
+        <!-- ===================================================================== -->
+        <section id="panel-scanner" class="tab-panel tab-panel-active space-y-6">
+            <!-- Header Secțiune -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs font-bold mb-2">
+                        <i class="fa-solid fa-eye"></i> Modulul 1 • Termoviziune Reală &amp; Detecție Automată Punți Termice
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-black text-white">Scanează Locuința &amp; Depistează Aerul Rece</h1>
+                    <p class="text-slate-400 text-sm mt-1 max-w-2xl">
+                        Pornește camera dispozitivului sau încarcă o fotografie. Algoritmul analizează pixelii în timp real și plasează automat markerele <strong>AER RECE</strong>, <strong>ZONĂ CALDĂ</strong> și <strong>PIERDERE TERMICĂ</strong>.
+                    </p>
+                </div>
+
+                <!-- Controale Sursă Video / Foto -->
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button type="button" onclick="startRealCamera()" id="btn-start-cam" class="px-4 py-3 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white shadow-lg flex items-center gap-2 transition">
+                        <i class="fa-solid fa-video"></i> Pornește Camera
+                    </button>
+                    <button type="button" onclick="switchCameraFacing()" id="btn-flip-cam" class="hidden px-3.5 py-3 rounded-xl font-semibold text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center gap-2 transition">
+                        <i class="fa-solid fa-camera-rotate text-amber-400"></i> Față/Spate
+                    </button>
+                    <label class="px-4 py-3 rounded-xl font-semibold text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-2 cursor-pointer transition">
+                        <i class="fa-solid fa-upload text-cyan-400"></i> Încarcă Poză
+                        <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="activateDemoScene()" class="px-3.5 py-3 rounded-xl font-semibold text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-2 transition">
+                        <i class="fa-solid fa-house text-emerald-400"></i> Demo Casă
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner Status Cameră (fără alert) -->
+            <div id="camera-banner" class="hidden px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 bg-emerald-500/15 border border-emerald-500/40 text-emerald-200">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-circle-info text-base"></i>
+                    <span id="camera-banner-text">Camera este pregătită.</span>
+                </div>
+                <button type="button" onclick="document.getElementById('camera-banner').classList.add('hidden')" class="hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Grid Principal Scanner (Stânga: Vizor + Auto-Detecție | Dreapta: Diagnostic & Adăugare Manuală) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Coloana Stângă: Vizor Termografic -->
+                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-4 shadow-xl">
+                    <!-- Filtre Vizuale -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="setVisualFilter('thermal')" id="filter-btn-thermal" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white shadow flex items-center gap-1.5">
+                                <i class="fa-solid fa-fire-flame-curved"></i> Termoviziune FLIR
+                            </button>
+                            <button type="button" onclick="setVisualFilter('normal')" id="filter-btn-normal" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-eye"></i> Vedere Normală + AR
+                            </button>
+                            <button type="button" onclick="setVisualFilter('insulated')" id="filter-btn-insulated" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-shield-halved text-emerald-400"></i> După Izolare
+                            </button>
+                        </div>
+
+                        <span id="hud-mode-badge" class="text-[11px] font-mono bg-slate-950 text-amber-300 px-3 py-1.5 rounded-xl border border-slate-800">
+                            DEMO // INFRAROȘU ACTIV
+                        </span>
+                    </div>
+
+                    <!-- Vizor Cameră / Poză / Demo SVG -->
+                    <div id="scanner-viewport" class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden demo-thermal-bg border border-slate-700 flex items-center justify-center select-none">
+                        <!-- Video Live -->
+                        <video id="real-video" autoplay playsinline muted class="hidden w-full h-full object-cover filter-thermal"></video>
+
+                        <!-- Poză Capturată / Încărcată -->
+                        <img id="captured-img" alt="Captură termică" class="hidden w-full h-full object-cover filter-thermal" />
+
+                        <!-- Reticul Central -->
+                        <div id="scanner-crosshair" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                            <div class="w-14 h-14 border border-white/60 rounded-full flex items-center justify-center">
+                                <div class="w-2 h-2 rounded-full bg-amber-400"></div>
+                            </div>
+                            <span id="crosshair-readout" class="mt-2 bg-slate-950/80 text-cyan-300 font-mono text-[10px] sm:text-xs px-2.5 py-1 rounded-lg border border-cyan-500/30">
+                                SCANARE AUTO: AER RECE +11.4°C | CALD +22.1°C
+                            </span>
+                        </div>
+
+                        <!-- Scenă Demo Casă SVG -->
+                        <svg id="demo-svg" viewBox="0 0 600 375" class="w-full h-full">
+                            <defs>
+                                <linearGradient id="gRoof" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#ef4444" />
+                                    <stop offset="100%" stop-color="#f97316" />
+                                </linearGradient>
+                                <linearGradient id="gWall" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#f59e0b" />
+                                    <stop offset="50%" stop-color="#dc2626" />
+                                    <stop offset="100%" stop-color="#6d28d9" />
+                                </linearGradient>
+                            </defs>
+                            <rect id="d-sky" x="0" y="0" width="600" height="320" fill="#1e1b4b" opacity="0.55" />
+                            <rect id="d-ground" x="0" y="320" width="600" height="55" fill="#0f172a" />
+                            <rect id="d-walls" x="130" y="140" width="340" height="180" rx="6" fill="url(#gWall)" stroke="#fb923c" stroke-width="2" />
+                            <polygon id="d-roof" points="105,145 300,45 495,145" fill="url(#gRoof)" stroke="#fef08a" stroke-width="2" />
+                            <rect x="165" y="180" width="65" height="65" rx="4" fill="#fef08a" stroke="#ffffff" stroke-width="2" />
+                            <rect x="370" y="180" width="65" height="65" rx="4" fill="#fef08a" stroke="#ffffff" stroke-width="2" />
+                            <rect x="272" y="215" width="56" height="105" rx="4" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5" />
+                        </svg>
+
+                        <!-- Strat Markere AR (Plasate automat + ajustabile prin drag & drop) -->
+                        <div id="markers-layer" class="absolute inset-0"></div>
+
+                        <!-- Scală Temperatură -->
+                        <div id="temp-scale-bar" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 bg-slate-950/85 p-2 rounded-xl border border-slate-700 flex flex-col items-center text-[10px] font-mono">
+                            <span class="text-amber-300 font-bold">+24°C</span>
+                            <div class="w-2 h-24 my-1 rounded-full bg-gradient-to-b from-yellow-200 via-red-500 to-blue-800"></div>
+                            <span class="text-cyan-400 font-bold">-8°C</span>
+                        </div>
+                    </div>
+
+                    <!-- Butoane Captură Poză & Descărcare Raport -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="captureThermalSnapshot()" id="btn-snap" class="hidden px-5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-white hover:bg-slate-100 text-slate-950 shadow-lg flex items-center gap-2 transition">
+                                <span class="w-3.5 h-3.5 rounded-full bg-red-600 inline-block"></span> Fă Poză &amp; Păstrează Markerele
+                            </button>
+                            <button type="button" onclick="startRealCamera()" id="btn-retake" class="hidden px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 flex items-center gap-2">
+                                <i class="fa-solid fa-rotate-left text-amber-400"></i> Înapoi la Live
+                            </button>
+                            <button type="button" onclick="downloadAnnotatedImage()" id="btn-download" class="hidden px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center gap-2 shadow">
+                                <i class="fa-solid fa-download"></i> Descarcă Raport Foto
+                            </button>
+                        </div>
+
+                        <!-- Adăugare Marker Manual -->
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="addCustomMarker('cold')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40">
+                                + Aer Rece
+                            </button>
+                            <button type="button" onclick="addCustomMarker('hot')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40">
+                                + Zonă Caldă
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panou Calibrare Auto-Detecție Rece / Cald -->
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                                    AUTO-DETECȚIE PIXELI
+                                </span>
+                                <span class="text-xs text-slate-400">Plasează singură markerele pe cadru</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="toggleAutoDetect()" id="btn-autodetect-toggle" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950">
+                                    Auto: PORNIT
+                                </button>
+                                <button type="button" onclick="runAutoDetection(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700">
+                                    Scanează Acum
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>Sensibilitate contrast &amp; culoare:</span>
+                                    <span id="sens-label" class="text-cyan-400 font-bold">65%</span>
+                                </div>
+                                <input type="range" id="sens-slider" min="20" max="100" step="5" value="65" oninput="updateAutoDetectSettings()" class="w-full accent-cyan-400 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>Temperatură ambientală cameră:</span>
+                                    <span id="amb-label" class="text-amber-400 font-bold">+20.5°C</span>
+                                </div>
+                                <input type="range" id="amb-slider" min="10" max="28" step="0.5" value="20.5" oninput="updateAutoDetectSettings()" class="w-full accent-amber-400 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <p class="text-[11px] text-slate-400 leading-relaxed border-t border-slate-800/80 pt-2.5">
+                            <i class="fa-solid fa-circle-info text-amber-400 mr-1"></i>
+                            <strong class="text-slate-300">Notă tehnică:</strong> Camera RGB a telefonului/laptopului estimează optic zonele reci (umbre, tonuri albăstrui, rosturi de ferestre/uși) și calde din analiza pixelilor. Pentru măsurători radiometrice exacte în infraroșu, echipa noastră folosește camere profesionale <strong>FLIR / senzori MLX90640</strong>. Poți trage manual orice marker cu degetul sau mouse-ul.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Coloana Dreaptă: Raport Diagnostic al Zonei Selectate -->
+                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-7 space-y-5 shadow-xl">
+                    <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Diagnostic Punct Selectat</span>
+                            <h2 id="diag-title" class="text-xl sm:text-2xl font-black text-white mt-0.5">Ferestre &amp; Tâmplărie (AER RECE)</h2>
+                        </div>
+                        <span id="diag-badge" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-extrabold text-sm shrink-0">
+                            -25% Căldură
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
+                            <span class="text-xs text-slate-400 block">Temp. detectată acum</span>
+                            <span id="diag-temp-now" class="text-lg font-extrabold text-cyan-400 mt-0.5 block">+11.2°C (Curent rece)</span>
+                        </div>
+                        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
+                            <span class="text-xs text-slate-400 block">Temp. după etanșare</span>
+                            <span id="diag-temp-opt" class="text-lg font-extrabold text-emerald-400 mt-0.5 block">+20.5°C (Optim)</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950/70 p-4 rounded-2xl border border-slate-800 space-y-1.5">
+                        <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Cauza pierderii de energie:
+                        </h3>
+                        <p id="diag-problem" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Garniturile îmbătrânite, glafurile neizolate și ferestrele fără geam Low-E permit infiltrarea aerului rece din exterior și creează curenți reci în cameră.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-500/10 p-4 rounded-2xl border border-emerald-500/30 space-y-1.5">
+                        <h3 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check"></i> Intervenția Recomandată:
+                        </h3>
+                        <p id="diag-solution" class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+                            Etanșare perimetrală cu bandă termoizolantă, reglarea feroneriei în regim de iarnă și termoizolarea glafurilor. Reduci imediat pierderile cu până la 25%.
+                        </p>
+                    </div>
+
+                    <!-- Buton trecere la Pasul 2 -->
+                    <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                        <button type="button" onclick="switchTab('boilers')" class="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold py-3.5 px-4 rounded-2xl text-sm transition shadow-lg flex items-center justify-center gap-2">
+                            <span>Pasul 2: Alege Cazan 100% Electric</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: CAZANE 100% ELECTRICE & SIMULATOR MODURI DE FUNCȚIONARE        -->
+        <!-- ===================================================================== -->
+        <section id="panel-boilers" class="tab-panel hidden space-y-8">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-2">
+                        <i class="fa-solid fa-bolt"></i> Modulul 2 • Încălzire 100% Electrică Fără Gaze &amp; Fără Emisii
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-black text-white">Modele de Cazane Electrice &amp; Panou de Control</h1>
+                    <p class="text-slate-400 text-sm mt-1 max-w-2xl">
+                        Selectează modelul potrivit suprafeței tale și testează live cele <strong>6 moduri inteligente de funcționare</strong> pentru a vedea consumul în kW, treptele active și costul pe oră în MDL.
+                    </p>
+                </div>
+                <button type="button" onclick="switchTab('roi')" class="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-3 rounded-2xl text-sm transition flex items-center gap-2">
+                    <span>Calculează Amortizarea</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- 4 Modele Cazane 100% Electrice -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                <!-- Model 6 kW -->
+                <div onclick="selectBoilerModel('mini6')" id="bcard-mini6" class="boiler-model-card cursor-pointer bg-slate-900 border border-slate-800 hover:border-amber-500/60 rounded-3xl p-5 flex flex-col justify-between transition">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300">Apartament 40-70 m²</span>
+                            <span class="font-black text-amber-400 text-lg">6 kW</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-white">EcoTherm Mini 6kW</h3>
+                        <ul class="mt-3 space-y-1.5 text-xs text-slate-300">
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Rețea 220V (Monofazat)</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>3 trepte (2 / 4 / 6 kW)</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Randament 99.8% + Wi-Fi</li>
+                        </ul>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between">
+                        <span class="text-lg font-black text-white">14.500 MDL</span>
+                        <span class="text-xs font-bold text-amber-400">Selectează →</span>
+                    </div>
+                </div>
+
+                <!-- Model 12 kW (Activ implicit) -->
+                <div onclick="selectBoilerModel('pro12')" id="bcard-pro12" class="boiler-model-card cursor-pointer bg-slate-900 border-2 border-amber-500 rounded-3xl p-5 flex flex-col justify-between transition shadow-lg shadow-amber-500/10 relative">
+                    <span class="absolute -top-3 right-4 bg-amber-500 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">Recomandat</span>
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">Casă 75-140 m²</span>
+                            <span class="font-black text-amber-400 text-lg">12 kW</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-white">EcoTherm Pro 12kW</h3>
+                        <ul class="mt-3 space-y-1.5 text-xs text-slate-300">
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>220V / 380V + Pompă Inverter</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>6 trepte fine de modulare</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Senzor exterior + Solar-Sync</li>
+                        </ul>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between">
+                        <span class="text-lg font-black text-amber-400">21.900 MDL</span>
+                        <span class="text-xs font-bold text-emerald-400">Activ în panou</span>
+                    </div>
+                </div>
+
+                <!-- Model 24 kW -->
+                <div onclick="selectBoilerModel('max24')" id="bcard-max24" class="boiler-model-card cursor-pointer bg-slate-900 border border-slate-800 hover:border-amber-500/60 rounded-3xl p-5 flex flex-col justify-between transition">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300">Casă Mare 150-260 m²</span>
+                            <span class="font-black text-amber-400 text-lg">24 kW</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-white">EcoTherm Max 24kW</h3>
+                        <ul class="mt-3 space-y-1.5 text-xs text-slate-300">
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Rețea 380V (Trifazat)</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Preparare apă caldă (Boiler)</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Integrare panouri fotovoltaice</li>
+                        </ul>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between">
+                        <span class="text-lg font-black text-white">32.500 MDL</span>
+                        <span class="text-xs font-bold text-amber-400">Selectează →</span>
+                    </div>
+                </div>
+
+                <!-- Model 36 kW -->
+                <div onclick="selectBoilerModel('ind36')" id="bcard-ind36" class="boiler-model-card cursor-pointer bg-slate-900 border border-slate-800 hover:border-amber-500/60 rounded-3xl p-5 flex flex-col justify-between transition">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300">Școli / Afaceri 270-420 m²</span>
+                            <span class="font-black text-amber-400 text-lg">36 kW</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-white">EcoTherm Industrial 36kW</h3>
+                        <ul class="mt-3 space-y-1.5 text-xs text-slate-300">
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Sistem modular în cascadă</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Echilibrare automată faze</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i>Telemetrie &amp; contorizare kWh</li>
+                        </ul>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between">
+                        <span class="text-lg font-black text-white">46.000 MDL</span>
+                        <span class="text-xs font-bold text-amber-400">Selectează →</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulator Panou Control Cazan Electric (6 Moduri) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-5 mb-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Simulator Interactiv Panou Digital</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">
+                            Moduri de Lucru pentru <span id="active-boiler-name" class="text-amber-400">EcoTherm Pro 12kW</span>
+                        </h2>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-800 text-xs font-mono text-emerald-400">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span> WI-FI &amp; TERMOSTAT ACTIV
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- 6 Moduri Butoane -->
+                    <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button type="button" onclick="setBoilerMode('eco')" id="mode-btn-eco" class="bmode-btn text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-leaf"></i></span>
+                                <span class="text-[11px] font-extrabold bg-emerald-500 text-slate-950 px-2 py-0.5 rounded">ACTIV</span>
+                            </div>
+                            <div class="font-bold text-white text-sm">1. Eco 18°C</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Consum redus (25% putere)</div>
+                        </button>
+
+                        <button type="button" onclick="setBoilerMode('comfort')" id="mode-btn-comfort" class="bmode-btn text-left p-4 rounded-2xl border border-slate-800 bg-slate-950/70 hover:bg-slate-950 transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-sun"></i></span>
+                                <span class="text-[11px] text-slate-500 font-semibold">50% putere</span>
+                            </div>
+                            <div class="font-bold text-white text-sm">2. Confort 22°C</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Temperatură constantă ziua</div>
+                        </button>
+
+                        <button type="button" onclick="setBoilerMode('turbo')" id="mode-btn-turbo" class="bmode-btn text-left p-4 rounded-2xl border border-slate-800 bg-slate-950/70 hover:bg-slate-950 transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="w-9 h-9 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center"><i class="fa-solid fa-gauge-high"></i></span>
+                                <span class="text-[11px] text-slate-500 font-semibold">100% putere</span>
+                            </div>
+                            <div class="font-bold text-white text-sm">3. Turbo Rapid</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Încălzire accelerată 24.5°C</div>
+                        </button>
+
+                        <button type="button" onclick="setBoilerMode('night')" id="mode-btn-night" class="bmode-btn text-left p-4 rounded-2xl border border-slate-800 bg-slate-950/70 hover:bg-slate-950 transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-moon"></i></span>
+                                <span class="text-[11px] text-slate-500 font-semibold">Tarif Noapte</span>
+                            </div>
+                            <div class="font-bold text-white text-sm">4. Noapte / Tarif Redus</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Acumulare termică 23:00-07:00</div>
+                        </button>
+
+                        <button type="button" onclick="setBoilerMode('solar')" id="mode-btn-solar" class="bmode-btn text-left p-4 rounded-2xl border border-slate-800 bg-slate-950/70 hover:bg-slate-950 transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-solar-panel"></i></span>
+                                <span class="text-[11px] text-slate-500 font-semibold">0 MDL Rețea</span>
+                            </div>
+                            <div class="font-bold text-white text-sm">5. Solar-Sync PV</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Surplus panouri fotovoltaice</div>
+                        </button>
+
+                        <button type="button" onclick="setBoilerMode('antifreeze')" id="mode-btn-antifreeze" class="bmode-btn text-left p-4 rounded-2xl border border-slate-800 bg-slate-950/70 hover:bg-slate-950 transition">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center"><i class="fa-solid fa-snowflake"></i></span>
+                                <span class="text-[11px] text-slate-500 font-semibold">15% putere</span>
+                            </div>
+                            <div class="font-bold text-white text-sm">6. Anti-Îngheț / Vacanță</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Protecție țevi la +9.0°C</div>
+                        </button>
+                    </div>
+
+                    <!-- Display Telemetrie Cazan -->
+                    <div class="lg:col-span-6 bg-slate-950 border-2 border-slate-800 rounded-3xl p-6 space-y-5">
+                        <div class="flex items-center justify-between text-xs font-mono">
+                            <span class="text-slate-400">TELEMETRIE LIVE CAZAN</span>
+                            <span id="disp-mode-tag" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold">MOD ECO 18°C</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 text-center">
+                                <span class="text-[11px] text-slate-400 block">Temp. Țintă</span>
+                                <span id="disp-target-temp" class="text-2xl sm:text-3xl font-black text-emerald-400 font-mono mt-1 block">18.0°C</span>
+                            </div>
+                            <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 text-center">
+                                <span class="text-[11px] text-slate-400 block">Putere Activă</span>
+                                <span id="disp-power-kw" class="text-2xl sm:text-3xl font-black text-amber-400 font-mono mt-1 block">3.0 kW</span>
+                            </div>
+                            <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 text-center col-span-2 sm:col-span-1">
+                                <span class="text-[11px] text-slate-400 block">Cost Estimat / Oră</span>
+                                <span id="disp-cost-hour" class="text-2xl sm:text-3xl font-black text-cyan-400 font-mono mt-1 block">7.8 MDL</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div class="bg-slate-900/80 px-3.5 py-2.5 rounded-xl border border-slate-800 flex justify-between">
+                                <span class="text-slate-400">Tur / Retur apă:</span>
+                                <span id="disp-tur-retur" class="font-bold text-white">46°C / 39°C</span>
+                            </div>
+                            <div class="bg-slate-900/80 px-3.5 py-2.5 rounded-xl border border-slate-800 flex justify-between">
+                                <span class="text-slate-400">Trepte rezistență:</span>
+                                <span id="disp-steps" class="font-bold text-amber-300">2 / 6 active</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs text-slate-400 mb-1.5">
+                                <span>Încărcare modulare electrică</span>
+                                <span id="disp-load-pct" class="font-bold text-white">25%</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                <div id="disp-load-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 25%"></div>
+                            </div>
+                        </div>
+
+                        <p id="disp-mode-desc" class="text-xs text-slate-300 bg-slate-900/90 p-3.5 rounded-2xl border border-slate-800 leading-relaxed">
+                            În <strong>Modul Eco 18°C</strong>, cazanul menține temperatura optimă în clădirea izolată cu doar 25% din putere, evitând vârfurile de sarcină.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: CALCULATOR ROI & ECONOMII REPUBLICA MOLDOVA                    -->
+        <!-- ===================================================================== -->
+        <section id="panel-roi" class="tab-panel hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-2">
+                        <i class="fa-solid fa-calculator"></i> Modulul 3 • Fezabilitate Financiară &amp; Amortizare (MDL)
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-black text-white">Calculator ROI &amp; Recuperarea Investiției</h1>
+                    <p class="text-slate-400 text-sm mt-1 max-w-2xl">
+                        Adaptează parametrii pentru locuința, școala sau afacerea ta din Republica Moldova și vezi în cât timp se recuperează investiția.
+                    </p>
+                </div>
+                <button type="button" onclick="transferCalcToForm()" class="shrink-0 bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold px-5 py-3 rounded-2xl text-sm transition flex items-center gap-2">
+                    <span>Generează Deviz Oficial</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Configurator Stânga -->
+                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-7 space-y-5 shadow-xl">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-400 mb-2">Tipul clădirii (conform problemei RM)</label>
+                        <select id="roi-building" onchange="applyBuildingPreset()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none">
+                            <option value="house">Casă particulară (1-2 nivele)</option>
+                            <option value="apartment">Apartament în bloc vechi</option>
+                            <option value="school">Școală / Grădiniță / Instituție publică</option>
+                            <option value="business">Mică afacere / Birou / Atelier</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs sm:text-sm font-bold mb-1.5">
+                            <span class="text-slate-300">Suprafața încălzită:</span>
+                            <span id="roi-area-txt" class="text-emerald-400">110 m²</span>
+                        </div>
+                        <input type="range" id="roi-area" min="35" max="600" step="5" value="110" oninput="calculateROI()" class="w-full accent-emerald-400 cursor-pointer">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs sm:text-sm font-bold mb-1.5">
+                            <span class="text-slate-300">Factura actuală lunară iarna:</span>
+                            <span id="roi-bill-txt" class="text-orange-400">4.200 MDL / lună</span>
+                        </div>
+                        <input type="range" id="roi-bill" min="1200" max="35000" step="200" value="4200" oninput="calculateROI()" class="w-full accent-orange-400 cursor-pointer">
+                    </div>
+
+                    <div class="space-y-3 pt-2 border-t border-slate-800">
+                        <span class="block text-xs font-bold uppercase text-slate-400">Soluții incluse în pachet:</span>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700">
+                            <input type="checkbox" id="roi-chk-insulation" checked onchange="calculateROI()" class="mt-1 w-4 h-4 accent-emerald-500">
+                            <div class="text-xs sm:text-sm">
+                                <span class="font-bold text-white block">Audit Termografic + Izolare Punți Termice</span>
+                                <span class="text-slate-400 text-xs">Elimină pierderile de aer cald (-28% la factură).</span>
+                            </div>
+                        </label>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-950 border border-amber-500/30 space-y-2.5">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" id="roi-chk-boiler" checked onchange="calculateROI()" class="mt-1 w-4 h-4 accent-amber-500">
+                                <div class="text-xs sm:text-sm">
+                                    <span class="font-bold text-white block">Instalare Cazan 100% Electric Smart</span>
+                                    <span class="text-slate-400 text-xs">Randament 99.8%, fără gaze sau coș de fum.</span>
+                                </div>
+                            </label>
+                            <select id="roi-boiler-select" onchange="calculateROI()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-amber-300">
+                                <option value="14500">EcoTherm Mini 6kW — 14.500 MDL</option>
+                                <option value="21900" selected>EcoTherm Pro 12kW — 21.900 MDL</option>
+                                <option value="32500">EcoTherm Max 24kW — 32.500 MDL</option>
+                                <option value="46000">EcoTherm Industrial 36kW — 46.000 MDL</option>
+                            </select>
+                        </div>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700">
+                            <input type="checkbox" id="roi-chk-solar" onchange="calculateROI()" class="mt-1 w-4 h-4 accent-cyan-400">
+                            <div class="text-xs sm:text-sm">
+                                <span class="font-bold text-cyan-300 block">+ Panouri Fotovoltaice (Energie Curată)</span>
+                                <span class="text-slate-400 text-xs">Alimentează cazanul cu energie verde produsă local.</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Rezultate & Grafic 10 Ani Dreapta -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+                            <span class="text-xs text-slate-400 block">Investiție Totală</span>
+                            <span id="out-invest" class="text-lg sm:text-xl font-black text-white mt-1 block">43.300 MDL</span>
+                        </div>
+                        <div class="bg-slate-900 border border-emerald-500/30 p-4 rounded-2xl">
+                            <span class="text-xs text-emerald-400 block">Economie Anuală</span>
+                            <span id="out-savings" class="text-lg sm:text-xl font-black text-emerald-400 mt-1 block">11.340 MDL</span>
+                            <span id="out-pct" class="text-[11px] text-emerald-300">-45% la factură</span>
+                        </div>
+                        <div class="bg-gradient-to-br from-orange-500 to-amber-500 text-slate-950 p-4 rounded-2xl shadow-lg">
+                            <span class="text-xs font-bold block">Recuperare (ROI)</span>
+                            <span id="out-payback" class="text-lg sm:text-xl font-black mt-1 block">3.8 Ani</span>
+                            <span id="out-months" class="text-[11px] font-bold">~46 luni</span>
+                        </div>
+                        <div class="bg-slate-900 border border-cyan-500/30 p-4 rounded-2xl">
+                            <span class="text-xs text-cyan-400 block">Câștig Net 10 Ani</span>
+                            <span id="out-profit10" class="text-lg sm:text-xl font-black text-cyan-300 mt-1 block">+70.100 MDL</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="font-extrabold text-white text-base sm:text-lg">Evoluție Costuri Cumulate pe 10 Ani (MDL)</h3>
+                                <p class="text-xs text-slate-400">Intersecția liniilor arată momentul exact în care investiția s-a amortizat integral.</p>
+                            </div>
+                            <span id="out-co2" class="text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full">
+                                -2.6 tone CO₂ / an
+                            </span>
+                        </div>
+                        <div class="relative w-full h-64 sm:h-72">
+                            <canvas id="roiChartCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: PROBLEMA & SOLUȚIA (DATE REPUBLICA MOLDOVA + FORMULAR DEVIZ)   -->
+        <!-- ===================================================================== -->
+        <section id="panel-problem" class="tab-panel hidden space-y-6">
+            <!-- Statistici Naționale RM din Enunț -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-900 border border-slate-800 p-5 rounded-3xl">
+                    <div class="w-10 h-10 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center text-lg mb-3">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-black text-white">~40%</div>
+                    <div class="text-xs text-slate-400 mt-1">Din toată energia RM este consumată de sectorul rezidențial</div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 p-5 rounded-3xl">
+                    <div class="w-10 h-10 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center text-lg mb-3">
+                        <i class="fa-solid fa-fire"></i>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-black text-red-400">+50%</div>
+                    <div class="text-xs text-slate-400 mt-1">Mai multă energie necesară la încălzire față de media UE</div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 p-5 rounded-3xl">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg mb-3">
+                        <i class="fa-solid fa-plug-circle-exclamation"></i>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-black text-amber-400">&gt;70%</div>
+                    <div class="text-xs text-slate-400 mt-1">Electricitate importată (primăvara 2025) și doar 15% regenerabile</div>
+                </div>
+
+                <div class="bg-slate-900 border border-emerald-500/30 p-5 rounded-3xl">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg mb-3">
+                        <i class="fa-solid fa-piggy-bank"></i>
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-black text-emerald-400">-30%</div>
+                    <div class="text-xs text-slate-400 mt-1">Economie demonstrată la încălzire prin proiectele de reabilitare</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Fluxul Nostru de Lucru (Stânga) -->
+                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5 shadow-xl">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Cum rezolvăm problema în RM</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-white mt-1">Fluxul Nostru în 3 Pași</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3.5 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                            <span class="w-8 h-8 rounded-xl bg-orange-500 text-slate-950 font-black flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <h3 class="font-bold text-white text-sm">Scanare Termografică &amp; Depistare Aer Rece</h3>
+                                <p class="text-xs text-slate-400 mt-1">Localizăm exact punțile termice la pereți, ferestre, acoperiș și uși pentru a opri risipa fiecărui grad de căldură.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3.5 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 font-black flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <h3 class="font-bold text-white text-sm">Etanșare &amp; Termoizolare Țintită</h3>
+                                <p class="text-xs text-slate-400 mt-1">Intervenim doar acolo unde pierderile sunt reale, reducând factura de încălzire cu până la 30% încă din prima lună.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3.5 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                            <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center shrink-0">3</span>
+                            <div>
+                                <h3 class="font-bold text-white text-sm">Instalare Cazan 100% Electric Smart</h3>
+                                <p class="text-xs text-slate-400 mt-1">La dorința clientului, montăm un cazan 100% electric modular (6–36 kW) pregătit pentru panouri fotovoltaice și tarif nocturn.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                        <h4 class="text-xs font-bold uppercase text-slate-400 mb-3">Consum Energie Clădiri (kWh/m²/an)</h4>
+                        <div class="h-44">
+                            <canvas id="rmBarChartCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formular Solicitare Audit & Generare Deviz (Dreapta) -->
+                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Programare Echipă Mobilă</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-white mt-1 mb-5">Solicită Audit Termic &amp; Generează Deviz</h2>
+
+                    <form onsubmit="submitAuditRequest(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Nume / Instituție *</label>
+                                <input type="text" id="req-name" required placeholder="Ex: Andrei Popescu / Liceul..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Telefon (RM) *</label>
+                                <input type="tel" id="req-phone" required placeholder="Ex: 069 000 000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Localitatea / Raionul</label>
+                                <select id="req-city" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                                    <option value="Chișinău">Mun. Chișinău</option>
+                                    <option value="Bălți">Mun. Bălți</option>
+                                    <option value="Orhei">Orhei</option>
+                                    <option value="Cahul">Cahul</option>
+                                    <option value="Ungheni">Ungheni</option>
+                                    <option value="Soroca">Soroca</option>
+                                    <option value="Comrat">Comrat / UTA Găgăuzia</option>
+                                    <option value="Altă localitate RM">Altă localitate din RM</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Pachet Dorit</label>
+                                <select id="req-package" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                                    <option value="Audit Termic + Cazan 100% Electric">Audit Termic + Cazan 100% Electric</option>
+                                    <option value="Doar Scanare Termică & Izolare">Doar Scanare Termică &amp; Etanșare</option>
+                                    <option value="Pachet Complet + Panouri Solare">Pachet Complet + Panouri Solare</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Detalii clădire (preluate automat din Calculatorul ROI)</label>
+                            <textarea id="req-notes" rows="3" placeholder="Ex: Casă 110 m², dorim scanarea ferestrelor și montarea unui cazan electric de 12 kW..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-emerald-500 focus:outline-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black py-4 rounded-2xl text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+                            <span>Generează Devizul Estimativ &amp; Confirmă</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BARĂ INFERIOARĂ FIXĂ PE MOBIL CU ICONIȚE MARI (PENTRU ACCES RAPID PE TELEFON) -->
+    <nav aria-label="Navigare mobilă" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-2 py-2 shadow-2xl">
+        <div class="grid grid-cols-4 gap-1">
+            <button type="button" onclick="switchTab('scanner')" id="nav-bot-scanner" class="bot-nav-btn flex flex-col items-center justify-center py-2 rounded-xl bg-orange-500/20 text-orange-400 font-bold text-[11px] gap-1">
+                <i class="fa-solid fa-camera-retro text-lg"></i>
+                <span>Scanner</span>
+            </button>
+            <button type="button" onclick="switchTab('boilers')" id="nav-bot-boilers" class="bot-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 font-semibold text-[11px] gap-1">
+                <i class="fa-solid fa-bolt text-lg"></i>
+                <span>Cazane</span>
+            </button>
+            <button type="button" onclick="switchTab('roi')" id="nav-bot-roi" class="bot-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 font-semibold text-[11px] gap-1">
+                <i class="fa-solid fa-calculator text-lg"></i>
+                <span>Calc ROI</span>
+            </button>
+            <button type="button" onclick="switchTab('problem')" id="nav-bot-problem" class="bot-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 font-semibold text-[11px] gap-1">
+                <i class="fa-solid fa-chart-pie text-lg"></i>
+                <span>Date RM</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MODAL DEVIZ OFICIAL (FĂRĂ ALERT) -->
+    <div id="quote-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="quote-modal-card" class="bg-slate-900 border border-slate-700 text-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+            <button type="button" onclick="closeQuoteModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase text-emerald-400">Solicitare Înregistrată</span>
+                    <h3 class="text-xl font-black text-white">Deviz Estimativ TermoScan RM</h3>
+                </div>
+            </div>
+
+            <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800 space-y-2.5 text-xs sm:text-sm mb-5">
+                <div class="flex justify-between border-b border-slate-800 pb-2">
+                    <span class="text-slate-400">Beneficiar:</span>
+                    <span id="m-name" class="font-bold text-white">-</span>
+                </div>
+                <div class="flex justify-between border-b border-slate-800 pb-2">
+                    <span class="text-slate-400">Localitate / Tel:</span>
+                    <span id="m-contact" class="font-semibold text-slate-200">-</span>
+                </div>
+                <div class="flex justify-between border-b border-slate-800 pb-2">
+                    <span class="text-slate-400">Pachet ales:</span>
+                    <span id="m-pkg" class="font-semibold text-orange-400 text-right">-</span>
+                </div>
+                <div class="flex justify-between border-b border-slate-800 pb-2">
+                    <span class="text-slate-400">Investiție estimată:</span>
+                    <span id="m-invest" class="font-extrabold text-white">-</span>
+                </div>
+                <div class="flex justify-between border-b border-slate-800 pb-2">
+                    <span class="text-slate-400">Economie anuală:</span>
+                    <span id="m-savings" class="font-extrabold text-emerald-400">-</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Amortizare (ROI):</span>
+                    <span id="m-roi" class="font-extrabold text-cyan-400">-</span>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button type="button" onclick="window.print()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-print"></i> Tipărește / PDF
+                </button>
+                <button type="button" onclick="closeQuoteModal()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3 rounded-xl text-xs sm:text-sm">
+                    Închide
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT COMPLET -->
+    <script>
+        // ==========================================
+        // 1. SISTEM NAVIGARE PE TAB-URI / ICONIȚE
+        // ==========================================
+        const tabMeta = {
+            scanner: {
+                title: 'Activ: Scanner Termic AR & Auto-Detecție',
+                topActiveClass: 'bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-md',
+                hubBorderClass: 'border-2 border-orange-500 bg-slate-900 shadow-lg shadow-orange-500/10',
+                botActiveClass: 'bg-orange-500/20 text-orange-400 font-bold'
+            },
+            boilers: {
+                title: 'Activ: Cazane 100% Electrice & Moduri',
+                topActiveClass: 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md',
+                hubBorderClass: 'border-2 border-amber-500 bg-slate-900 shadow-lg shadow-amber-500/10',
+                botActiveClass: 'bg-amber-500/20 text-amber-400 font-bold'
+            },
+            roi: {
+                title: 'Activ: Calculator ROI & Economii RM',
+                topActiveClass: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md',
+                hubBorderClass: 'border-2 border-emerald-500 bg-slate-900 shadow-lg shadow-emerald-500/10',
+                botActiveClass: 'bg-emerald-500/20 text-emerald-400 font-bold'
+            },
+            problem: {
+                title: 'Activ: Date RM, Soluție & Deviz',
+                topActiveClass: 'bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 shadow-md',
+                hubBorderClass: 'border-2 border-cyan-500 bg-slate-900 shadow-lg shadow-cyan-500/10',
+                botActiveClass: 'bg-cyan-500/20 text-cyan-400 font-bold'
+            }
+        };
+
+        let roiChart = null;
+        let rmChart = null;
+
+        function switchTab(tabKey, focusForm = false) {
+            // Ascundem toate panourile și afișăm doar panoul selectat
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.add('hidden');
+                panel.classList.remove('tab-panel-active');
+            });
+
+            const targetPanel = document.getElementById(`panel-${tabKey}`);
+            if (targetPanel) {
+                targetPanel.classList.remove('hidden');
+                targetPanel.classList.add('tab-panel-active');
+            }
+
+            // Actualizăm starea butoanelor din Header Desktop, Hub Cards și Bottom Bar Mobil
+            Object.keys(tabMeta).forEach(key => {
+                const topBtn = document.getElementById(`nav-top-${key}`);
+                const hubCard = document.getElementById(`hub-card-${key}`);
+                const botBtn = document.getElementById(`nav-bot-${key}`);
+
+                if (key === tabKey) {
+                    if (topBtn) topBtn.className = `nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2.5 transition ${tabMeta[key].topActiveClass}`;
+                    if (hubCard) hubCard.className = `hub-card text-left p-3.5 sm:p-4 rounded-2xl transition flex items-center gap-3.5 group ${tabMeta[key].hubBorderClass}`;
+                    if (botBtn) botBtn.className = `bot-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] gap-1 ${tabMeta[key].botActiveClass}`;
+                } else {
+                    if (topBtn) topBtn.className = 'nav-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 transition text-slate-300 hover:text-white hover:bg-slate-800';
+                    if (hubCard) hubCard.className = 'hub-card text-left p-3.5 sm:p-4 rounded-2xl border border-slate-800 bg-slate-900/70 hover:bg-slate-900 transition flex items-center gap-3.5 group';
+                    if (botBtn) botBtn.className = 'bot-nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 font-semibold text-[11px] gap-1';
+                }
+            });
+
+            const indicator = document.getElementById('active-module-indicator');
+            if (indicator && tabMeta[tabKey]) {
+                indicator.textContent = tabMeta[tabKey].title;
+            }
+
+            // Redesenăm graficele când devin vizibile
+            if (tabKey === 'roi') {
+                calculateROI();
+            } else if (tabKey === 'problem') {
+                renderRMChart();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (focusForm && tabKey === 'problem') {
+                setTimeout(() => {
+                    const nameInput = document.getElementById('req-name');
+                    if (nameInput) nameInput.focus();
+                }, 250);
+            }
+        }
+
+        // ==========================================
+        // 2. SCANNER TERMIC (CAMERĂ REALĂ & AUTO-DETECȚIE)
+        // ==========================================
+        let mediaStream = null;
+        let facingMode = 'environment';
+        let sourceMode = 'demo'; // 'demo' | 'live' | 'captured'
+        let visualFilter = 'thermal';
+        let autoDetectOn = true;
+        let detectSens = 65;
+        let ambientTemp = 20.5;
+        let autoLoopTimer = null;
+        const offCanvas = document.createElement('canvas');
+        const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+
+        let markersState = [
+            {
+                id: 'm1',
+                type: 'cold',
+                label: 'AER RECE (25%)',
+                x: 28,
+                y: 52,
+                manual: false,
+                title: 'Ferestre & Tâmplărie (AER RECE)',
+                badge: '-25% Căldură',
+                tempNow: '+11.2°C (Curent rece)',
+                tempOpt: '+20.5°C (Optim)',
+                problem: 'Garniturile îmbătrânite, glafurile neizolate și ferestrele fără geam Low-E permit infiltrarea aerului rece din exterior.',
+                solution: 'Etanșare perimetrală cu bandă termoizolantă, reglarea feroneriei în regim de iarnă și izolarea glafurilor.'
+            },
+            {
+                id: 'm2',
+                type: 'hot',
+                label: 'ZONĂ CALDĂ (35%)',
+                x: 70,
+                y: 46,
+                manual: false,
+                title: 'Pereți Exteriori Neizolați (ZONĂ CALDĂ)',
+                badge: '-35% Căldură',
+                tempNow: '+13.1°C (Pierdere perete)',
+                tempOpt: '+20.8°C (Optim)',
+                problem: 'Pereții din cotileț sau panouri de beton fără termoizolație exterioară pierd până la 35% din căldura produsă în casă.',
+                solution: 'Termoizolare exterioară cu vată bazaltică sau polistiren grafitat (10-15 cm) și etanșarea rosturilor.'
+            },
+            {
+                id: 'm3',
+                type: 'loss',
+                label: 'PIERDERE TERMICĂ (25%)',
+                x: 49,
+                y: 20,
+                manual: false,
+                title: 'Acoperiș & Tavan (PIERDERE TERMICĂ)',
+                badge: '-25% Căldură',
+                tempNow: '+10.6°C (Pierdere sus)',
+                tempOpt: '+21.0°C (Optim)',
+                problem: 'Aerul cald se ridică spre tavan. Fără izolație groasă în pod, căldura iese rapid prin planșeu.',
+                solution: 'Aplicarea unui strat de 20-25 cm de vată minerală sau spumă poliuretanică în pod.'
+            },
+            {
+                id: 'm4',
+                type: 'cold',
+                label: 'AER RECE (10%)',
+                x: 50,
+                y: 74,
+                manual: false,
+                title: 'Ușă Intrare & Prag (AER RECE)',
+                badge: '-10% Căldură',
+                tempNow: '+8.4°C (Curent jos)',
+                tempOpt: '+19.5°C (Optim)',
+                problem: 'Fantele de sub ușa de la intrare și tocul metalic fără rupere de punte termică lasă aerul rece să pătrundă la nivelul podelei.',
+                solution: 'Montarea pragului termic automat și a garniturilor magnetice perimetrale.'
+            }
+        ];
+
+        function showCamBanner(msg, isError = false) {
+            const banner = document.getElementById('camera-banner');
+            const text = document.getElementById('camera-banner-text');
+            banner.className = isError
+                ? 'px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 bg-red-500/15 border border-red-500/40 text-red-200'
+                : 'px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 bg-emerald-500/15 border border-emerald-500/40 text-emerald-200';
+            text.textContent = msg;
+        }
+
+        function stopMediaStream() {
+            if (autoLoopTimer) {
+                clearInterval(autoLoopTimer);
+                autoLoopTimer = null;
+            }
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(t => t.stop());
+                mediaStream = null;
+            }
+        }
+
+        async function startRealCamera() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showCamBanner('Browserul nu permite accesul la cameră (necesită HTTPS). Poți folosi butonul «Încarcă Poză».', true);
+                return;
+            }
+
+            stopMediaStream();
+            showCamBanner('Se pornește camera reală...');
+
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                    audio: false
+                });
+
+                const video = document.getElementById('real-video');
+                video.srcObject = mediaStream;
+                await video.play();
+
+                sourceMode = 'live';
+                markersState.forEach(m => m.manual = false);
+
+                video.classList.remove('hidden');
+                document.getElementById('captured-img').classList.add('hidden');
+                document.getElementById('demo-svg').classList.add('hidden');
+                document.getElementById('scanner-crosshair').classList.remove('hidden');
+
+                document.getElementById('btn-flip-cam').classList.remove('hidden');
+                document.getElementById('btn-snap').classList.remove('hidden');
+                document.getElementById('btn-retake').classList.add('hidden');
+                document.getElementById('btn-download').classList.add('hidden');
+
+                applyFilterClasses();
+                setTimeout(() => runAutoDetection(true), 250);
+                if (autoDetectOn) {
+                    autoLoopTimer = setInterval(() => runAutoDetection(false), 650);
+                }
+
+                showCamBanner('Camera reală și Auto-Detecția sunt active! Apasă «Fă Poză» pentru a îngheța cadrul.');
+            } catch (err) {
+                showCamBanner('Accesul la cameră a fost refuzat sau lipsește camera. Folosește «Încarcă Poză» sau «Demo Casă».', true);
+            }
+        }
+
+        async function switchCameraFacing() {
+            facingMode = facingMode === 'environment' ? 'user' : 'environment';
+            await startRealCamera();
+        }
+
+        function captureThermalSnapshot() {
+            const video = document.getElementById('real-video');
+            const img = document.getElementById('captured-img');
+            if (!video.videoWidth) return;
+
+            const snapCanvas = document.createElement('canvas');
+            snapCanvas.width = video.videoWidth;
+            snapCanvas.height = video.videoHeight;
+            snapCanvas.getContext('2d').drawImage(video, 0, 0);
+
+            img.src = snapCanvas.toDataURL('image/jpeg', 0.92);
+            stopMediaStream();
+            sourceMode = 'captured';
+
+            video.classList.add('hidden');
+            img.classList.remove('hidden');
+            document.getElementById('btn-snap').classList.add('hidden');
+            document.getElementById('btn-flip-cam').classList.add('hidden');
+            document.getElementById('btn-retake').classList.remove('hidden');
+            document.getElementById('btn-download').classList.remove('hidden');
+
+            applyFilterClasses();
+            runAutoDetection(true);
+            showCamBanner('Poză capturată! Markerele rămân fixate și le poți trage cu degetul/mouse-ul.');
+        }
+
+        function handlePhotoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            stopMediaStream();
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = document.getElementById('captured-img');
+                img.onload = () => runAutoDetection(true);
+                img.src = ev.target.result;
+
+                sourceMode = 'captured';
+                markersState.forEach(m => m.manual = false);
+
+                document.getElementById('real-video').classList.add('hidden');
+                document.getElementById('demo-svg').classList.add('hidden');
+                img.classList.remove('hidden');
+                document.getElementById('scanner-crosshair').classList.remove('hidden');
+
+                document.getElementById('btn-snap').classList.add('hidden');
+                document.getElementById('btn-flip-cam').classList.add('hidden');
+                document.getElementById('btn-retake').classList.add('hidden');
+                document.getElementById('btn-download').classList.remove('hidden');
+
+                applyFilterClasses();
+                showCamBanner('Imagine încărcată și scanată automat!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function activateDemoScene() {
+            stopMediaStream();
+            sourceMode = 'demo';
+            document.getElementById('real-video').classList.add('hidden');
+            document.getElementById('captured-img').classList.add('hidden');
+            document.getElementById('scanner-crosshair').classList.add('hidden');
+            document.getElementById('demo-svg').classList.remove('hidden');
+
+            document.getElementById('btn-snap').classList.add('hidden');
+            document.getElementById('btn-flip-cam').classList.add('hidden');
+            document.getElementById('btn-retake').classList.add('hidden');
+            document.getElementById('btn-download').classList.add('hidden');
+            document.getElementById('camera-banner').classList.add('hidden');
+
+            setVisualFilter(visualFilter);
+            runAutoDetection(true);
+        }
+
+        function setVisualFilter(mode) {
+            visualFilter = mode;
+            ['thermal', 'normal', 'insulated'].forEach(f => {
+                const btn = document.getElementById(`filter-btn-${f}`);
+                if (f === mode) {
+                    btn.className = mode === 'insulated'
+                        ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 shadow flex items-center gap-1.5'
+                        : mode === 'normal'
+                            ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 shadow flex items-center gap-1.5'
+                            : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white shadow flex items-center gap-1.5';
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 flex items-center gap-1.5';
+                }
+            });
+            applyFilterClasses();
+        }
+
+        function applyFilterClasses() {
+            const video = document.getElementById('real-video');
+            const img = document.getElementById('captured-img');
+            const viewport = document.getElementById('scanner-viewport');
+            const hud = document.getElementById('hud-mode-badge');
+            const scaleBar = document.getElementById('temp-scale-bar');
+
+            const cls = visualFilter === 'thermal' ? 'filter-thermal' : visualFilter === 'insulated' ? 'filter-insulated' : 'filter-normal';
+
+            if (sourceMode === 'live') {
+                video.className = `w-full h-full object-cover ${cls}`;
+                hud.textContent = `CAMERĂ LIVE // ${visualFilter.toUpperCase()}`;
+                scaleBar.classList.toggle('hidden', visualFilter === 'normal');
+            } else if (sourceMode === 'captured') {
+                img.className = `w-full h-full object-cover ${cls}`;
+                hud.textContent = `POZĂ SCANATĂ // ${visualFilter.toUpperCase()}`;
+                scaleBar.classList.toggle('hidden', visualFilter === 'normal');
+            } else {
+                viewport.className = visualFilter === 'normal'
+                    ? 'relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-sky-200 border border-slate-700 flex items-center justify-center select-none'
+                    : visualFilter === 'insulated'
+                        ? 'relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-slate-950 border border-emerald-500 flex items-center justify-center select-none'
+                        : 'relative w-full aspect-[16/10] rounded-2xl overflow-hidden demo-thermal-bg border border-slate-700 flex items-center justify-center select-none';
+                hud.textContent = `DEMO // ${visualFilter.toUpperCase()}`;
+                scaleBar.classList.toggle('hidden', visualFilter === 'normal');
+            }
+        }
+
+        function toggleAutoDetect() {
+            autoDetectOn = !autoDetectOn;
+            const btn = document.getElementById('btn-autodetect-toggle');
+            if (autoDetectOn) {
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
+                btn.textContent = 'Auto: PORNIT';
+                runAutoDetection(true);
+                if (sourceMode === 'live' && !autoLoopTimer) {
+                    autoLoopTimer = setInterval(() => runAutoDetection(false), 650);
+                }
+            } else {
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+                btn.textContent = 'Auto: OPRIT';
+                if (autoLoopTimer) {
+                    clearInterval(autoLoopTimer);
+                    autoLoopTimer = null;
+                }
+            }
+        }
+
+        function updateAutoDetectSettings() {
+            detectSens = parseInt(document.getElementById('sens-slider').value, 10);
+            ambientTemp = parseFloat(document.getElementById('amb-slider').value);
+            document.getElementById('sens-label').textContent = `${detectSens}%`;
+            document.getElementById('amb-label').textContent = `+${ambientTemp.toFixed(1)}°C`;
+            runAutoDetection(false);
+        }
+
+        function runAutoDetection(resetManual = false) {
+            if (resetManual) {
+                markersState.forEach(m => m.manual = false);
+            }
+            if (!autoDetectOn && !resetManual) return;
+
+            offCanvas.width = 128;
+            offCanvas.height = 96;
+            let hasPixels = false;
+
+            try {
+                if (sourceMode === 'live') {
+                    const v = document.getElementById('real-video');
+                    if (v.readyState >= 2 && v.videoWidth > 0) {
+                        offCtx.drawImage(v, 0, 0, offCanvas.width, offCanvas.height);
+                        hasPixels = true;
+                    }
+                } else if (sourceMode === 'captured') {
+                    const im = document.getElementById('captured-img');
+                    if (im.complete && im.naturalWidth > 0) {
+                        offCtx.drawImage(im, 0, 0, offCanvas.width, offCanvas.height);
+                        hasPixels = true;
+                    }
+                }
+            } catch (e) {
+                hasPixels = false;
+            }
+
+            if (hasPixels) {
+                const cols = 16;
+                const rows = 12;
+                const cw = offCanvas.width / cols;
+                const ch = offCanvas.height / rows;
+                const data = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height).data;
+                const cells = [];
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        let coldSum = 0;
+                        let hotSum = 0;
+                        let edgeSum = 0;
+                        let cnt = 0;
+
+                        for (let y = Math.floor(r * ch); y < Math.floor((r + 1) * ch); y += 2) {
+                            for (let x = Math.floor(c * cw); x < Math.floor((c + 1) * cw); x += 2) {
+                                const i = (y * offCanvas.width + x) * 4;
+                                const red = data[i], green = data[i + 1], blue = data[i + 2];
+                                const luma = 0.299 * red + 0.587 * green + 0.114 * blue;
+
+                                const coldScore = (blue - red) * 0.75 + (105 - luma) * 0.45;
+                                const hotScore = (red - blue) * 0.75 + (luma - 140) * 0.45;
+
+                                let edge = 0;
+                                if (x + 2 < offCanvas.width) {
+                                    const ni = (y * offCanvas.width + x + 2) * 4;
+                                    edge += Math.abs(luma - (0.299 * data[ni] + 0.587 * data[ni + 1] + 0.114 * data[ni + 2]));
+                                }
+
+                                coldSum += coldScore;
+                                hotSum += hotScore;
+                                edgeSum += edge;
+                                cnt++;
+                            }
+                        }
+
+                        const avgCold = coldSum / Math.max(1, cnt);
+                        const avgHot = hotSum / Math.max(1, cnt);
+                        const avgEdge = edgeSum / Math.max(1, cnt);
+                        const estT = ambientTemp + ((avgHot - avgCold) / 60) * (detectSens / 50);
+
+                        cells.push({
+                            x: ((c + 0.5) / cols) * 100,
+                            y: ((r + 0.5) / rows) * 100,
+                            cold: avgCold + avgEdge * 0.35,
+                            hot: avgHot,
+                            loss: avgEdge * 1.15 + Math.abs(avgCold - avgHot) * 0.2,
+                            temp: estT
+                        });
+                    }
+                }
+
+                const used = [];
+                const pick = key => {
+                    const sorted = [...cells].sort((a, b) => b[key] - a[key]);
+                    for (const cand of sorted) {
+                        if (!used.some(u => Math.hypot(u.x - cand.x, u.y - cand.y) < 18)) {
+                            used.push(cand);
+                            return cand;
+                        }
+                    }
+                    return sorted[0];
+                };
+
+                const c1 = pick('cold');
+                const h1 = pick('hot');
+                const l1 = pick('loss');
+                const c2 = pick('cold');
+
+                const targets = [c1, h1, l1, c2];
+                markersState.forEach((m, idx) => {
+                    const t = targets[idx] || c1;
+                    if (!m.manual && t) {
+                        m.x = Math.max(10, Math.min(90, t.x));
+                        m.y = Math.max(12, Math.min(88, t.y));
+                    }
+                    if (t) {
+                        m.tempNow = `+${t.temp.toFixed(1)}°C (${m.type === 'cold' ? 'Aer rece' : m.type === 'hot' ? 'Zonă caldă' : 'Pierdere'})`;
+                    }
+                });
+
+                const readout = document.getElementById('crosshair-readout');
+                if (readout && c1 && h1) {
+                    readout.textContent = `SCANARE AUTO: AER RECE +${c1.temp.toFixed(1)}°C | ZONĂ CALDĂ +${h1.temp.toFixed(1)}°C`;
+                }
+            }
+
+            renderMarkers();
+        }
+
+        function addCustomMarker(kind) {
+            const id = 'm_' + Date.now();
+            const isCold = kind === 'cold';
+            markersState.push({
+                id,
+                type: kind,
+                label: isCold ? 'AER RECE (Manual)' : 'ZONĂ CALDĂ (Manual)',
+                x: 45 + Math.random() * 12,
+                y: 45 + Math.random() * 12,
+                manual: true,
+                title: isCold ? 'Punct Rece Marcat Manual' : 'Punct Cald Marcat Manual',
+                badge: isCold ? 'Infiltrație Aer' : 'Pierdere Radiație',
+                tempNow: isCold ? `+${(ambientTemp - 7.2).toFixed(1)}°C (Rece)` : `+${(ambientTemp + 3.4).toFixed(1)}°C (Cald)`,
+                tempOpt: `+${ambientTemp.toFixed(1)}°C (Optim)`,
+                problem: 'Punct identificat la inspecția vizuală și termică unde există diferență de temperatură față de restul încăperii.',
+                solution: 'Verificarea etanșeității rosturilor și aplicarea izolației locale.'
+            });
+            renderMarkers();
+            selectMarkerDiagnostic(id);
+        }
+
+        function renderMarkers() {
+            const layer = document.getElementById('markers-layer');
+            const viewport = document.getElementById('scanner-viewport');
+            layer.innerHTML = '';
+
+            markersState.forEach(m => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const colorCls = m.type === 'cold'
+                    ? 'bg-cyan-600 hover:bg-cyan-500 text-white'
+                    : m.type === 'hot'
+                        ? 'bg-red-600 hover:bg-red-500 text-white'
+                        : 'bg-orange-600 hover:bg-orange-500 text-white';
+
+                const iconCls = m.type === 'cold' ? 'fa-snowflake' : m.type === 'hot' ? 'fa-temperature-high' : 'fa-fire';
+
+                btn.className = `hotspot-marker absolute -translate-x-1/2 -translate-y-1/2 ${colorCls} text-[11px] sm:text-xs font-extrabold px-2.5 py-1.5 rounded-full shadow-lg border-2 border-white flex items-center gap-1.5 cursor-grab`;
+                btn.style.left = `${m.x.toFixed(1)}%`;
+                btn.style.top = `${m.y.toFixed(1)}%`;
+                btn.innerHTML = `<i class="fa-solid ${iconCls}"></i><span>${m.label}</span>`;
+
+                let dragging = false;
+                let moved = false;
+
+                btn.addEventListener('pointerdown', e => {
+                    dragging = true;
+                    moved = false;
+                    btn.setPointerCapture(e.pointerId);
+                    selectMarkerDiagnostic(m.id);
+                });
+
+                btn.addEventListener('pointermove', e => {
+                    if (!dragging) return;
+                    moved = true;
+                    m.manual = true;
+                    const rect = viewport.getBoundingClientRect();
+                    m.x = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+                    m.y = Math.max(10, Math.min(90, ((e.clientY - rect.top) / rect.height) * 100));
+                    btn.style.left = `${m.x.toFixed(1)}%`;
+                    btn.style.top = `${m.y.toFixed(1)}%`;
+                });
+
+                btn.addEventListener('pointerup', e => {
+                    if (!dragging) return;
+                    dragging = false;
+                    btn.releasePointerCapture(e.pointerId);
+                    if (!moved) selectMarkerDiagnostic(m.id);
+                });
+
+                layer.appendChild(btn);
+            });
+        }
+
+        function selectMarkerDiagnostic(id) {
+            const m = markersState.find(item => item.id === id);
+            if (!m) return;
+            document.getElementById('diag-title').textContent = m.title;
+            document.getElementById('diag-badge').textContent = m.badge;
+            document.getElementById('diag-temp-now').textContent = m.tempNow;
+            document.getElementById('diag-temp-opt').textContent = m.tempOpt;
+            document.getElementById('diag-problem').textContent = m.problem;
+            document.getElementById('diag-solution').textContent = m.solution;
+        }
+
+        function downloadAnnotatedImage() {
+            const img = document.getElementById('captured-img');
+            const viewport = document.getElementById('scanner-viewport');
+            if (!img.src || img.classList.contains('hidden')) return;
+
+            const c = document.createElement('canvas');
+            const rect = viewport.getBoundingClientRect();
+            c.width = 1200;
+            c.height = Math.round(1200 * (rect.height / rect.width));
+            const ctx = c.getContext('2d');
+
+            if (visualFilter === 'thermal') ctx.filter = 'contrast(165%) saturate(260%) hue-rotate(195deg) brightness(108%)';
+            if (visualFilter === 'insulated') ctx.filter = 'contrast(115%) saturate(135%) hue-rotate(85deg) brightness(95%)';
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            ctx.filter = 'none';
+
+            markersState.forEach(m => {
+                const x = (m.x / 100) * c.width;
+                const y = (m.y / 100) * c.height;
+                ctx.font = 'bold 20px Inter, sans-serif';
+                const w = ctx.measureText(m.label).width + 36;
+                ctx.fillStyle = m.type === 'cold' ? 'rgba(8, 145, 178, 0.92)' : 'rgba(220, 38, 38, 0.92)';
+                ctx.beginPath();
+                ctx.roundRect(x - w / 2, y - 20, w, 40, 20);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(m.label, x, y);
+            });
+
+            const a = document.createElement('a');
+            a.download = 'Raport-TermoScan-Moldova.jpg';
+            a.href = c.toDataURL('image/jpeg', 0.92);
+            a.click();
+        }
+
+        // ==========================================
+        // 3. CAZANE 100% ELECTRICE & SIMULATOR MODURI
+        // ==========================================
+        const boilerModels = {
+            mini6: { name: 'EcoTherm Mini 6kW', kw: 6, steps: 3, price: 14500 },
+            pro12: { name: 'EcoTherm Pro 12kW', kw: 12, steps: 6, price: 21900 },
+            max24: { name: 'EcoTherm Max 24kW', kw: 24, steps: 6, price: 32500 },
+            ind36: { name: 'EcoTherm Industrial 36kW', kw: 36, steps: 9, price: 46000 }
+        };
+
+        const boilerModeConfigs = {
+            eco: {
+                tag: 'MOD ECO 18°C',
+                tagCls: 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold',
+                temp: '18.0°C',
+                tempCls: 'text-emerald-400',
+                load: 0.25,
+                turRetur: '46°C / 39°C',
+                barCls: 'bg-emerald-500',
+                desc: 'În <strong>Modul Eco 18°C</strong>, cazanul menține temperatura optimă în clădirea izolată cu doar 25% din putere.'
+            },
+            comfort: {
+                tag: 'MOD CONFORT 22°C',
+                tagCls: 'px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-400 font-bold',
+                temp: '22.0°C',
+                tempCls: 'text-amber-400',
+                load: 0.50,
+                turRetur: '56°C / 48°C',
+                barCls: 'bg-amber-500',
+                desc: 'În <strong>Modul Confort 22°C</strong>, cazanul modulează treptele automat în funcție de temperatura exterioară.'
+            },
+            turbo: {
+                tag: 'MOD TURBO RAPID',
+                tagCls: 'px-2.5 py-1 rounded-lg bg-red-500/20 text-red-400 font-bold',
+                temp: '24.5°C',
+                tempCls: 'text-red-400',
+                load: 1.00,
+                turRetur: '72°C / 61°C',
+                barCls: 'bg-red-500',
+                desc: 'În <strong>Modul Turbo</strong>, toate rezistențele lucrează la 100% pentru încălzirea rapidă a unei locuințe reci.'
+            },
+            night: {
+                tag: 'MOD NOAPTE / TARIF REDUS',
+                tagCls: 'px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-400 font-bold',
+                temp: '21.5°C',
+                tempCls: 'text-indigo-400',
+                load: 0.65,
+                turRetur: '62°C / 52°C',
+                barCls: 'bg-indigo-500',
+                desc: 'În <strong>Modul Noapte</strong>, cazanul acumulează căldură în intervalul cu tarif redus (23:00–07:00), reducând factura.'
+            },
+            solar: {
+                tag: 'MOD SOLAR-SYNC PV',
+                tagCls: 'px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-400 font-bold',
+                temp: '22.5°C',
+                tempCls: 'text-cyan-400',
+                load: 0.50,
+                turRetur: '60°C / 50°C',
+                barCls: 'bg-cyan-400',
+                desc: 'În <strong>Modul Solar-Sync</strong>, cazanul preia surplusul de energie verde de la panourile fotovoltaice (0 MDL din rețea).'
+            },
+            antifreeze: {
+                tag: 'MOD ANTI-ÎNGHEȚ / VACANȚĂ',
+                tagCls: 'px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-400 font-bold',
+                temp: '9.0°C',
+                tempCls: 'text-blue-400',
+                load: 0.15,
+                turRetur: '26°C / 21°C',
+                barCls: 'bg-blue-500',
+                desc: 'În <strong>Modul Anti-Îngheț</strong>, sistemul consumă minimul necesar pentru a proteja instalația când ești plecat.'
+            }
+        };
+
+        let selectedBoilerKey = 'pro12';
+        let selectedBoilerModeKey = 'eco';
+
+        function selectBoilerModel(modelKey) {
+            selectedBoilerKey = modelKey;
+            Object.keys(boilerModels).forEach(k => {
+                const card = document.getElementById(`bcard-${k}`);
+                const footerHint = card.querySelector('div:last-child span:last-child');
+                if (k === modelKey) {
+                    card.className = 'boiler-model-card cursor-pointer bg-slate-900 border-2 border-amber-500 rounded-3xl p-5 flex flex-col justify-between transition shadow-lg shadow-amber-500/10 relative';
+                    footerHint.textContent = 'Activ în panou';
+                    footerHint.className = 'text-xs font-bold text-emerald-400';
+                } else {
+                    card.className = 'boiler-model-card cursor-pointer bg-slate-900 border border-slate-800 hover:border-amber-500/60 rounded-3xl p-5 flex flex-col justify-between transition relative';
+                    footerHint.textContent = 'Selectează →';
+                    footerHint.className = 'text-xs font-bold text-amber-400';
+                }
+            });
+
+            document.getElementById('active-boiler-name').textContent = boilerModels[modelKey].name;
+            document.getElementById('roi-boiler-select').value = String(boilerModels[modelKey].price);
+            refreshBoilerTelemetry();
+        }
+
+        function setBoilerMode(modeKey) {
+            selectedBoilerModeKey = modeKey;
+            Object.keys(boilerModeConfigs).forEach(k => {
+                const btn = document.getElementById(`mode-btn-${k}`);
+                if (k === modeKey) {
+                    btn.className = 'bmode-btn text-left p-4 rounded-2xl border-2 border-amber-400 bg-slate-950 transition shadow-md';
+                } else {
+                    btn.className = 'bmode-btn text-left p-4 rounded-2xl border border-slate-800 bg-slate-950/70 hover:bg-slate-950 transition';
+                }
+            });
+            refreshBoilerTelemetry();
+        }
+
+        function refreshBoilerTelemetry() {
+            const model = boilerModels[selectedBoilerKey];
+            const cfg = boilerModeConfigs[selectedBoilerModeKey];
+
+            const activeKw = (model.kw * cfg.load).toFixed(1);
+            const activeSteps = Math.max(1, Math.round(model.steps * cfg.load));
+            const tariffMdl = selectedBoilerModeKey === 'solar' ? 0 : selectedBoilerModeKey === 'night' ? 1.65 : 2.59;
+            const costHour = (parseFloat(activeKw) * tariffMdl).toFixed(1);
+            const pct = Math.round(cfg.load * 100);
+
+            const tag = document.getElementById('disp-mode-tag');
+            tag.textContent = cfg.tag;
+            tag.className = cfg.tagCls;
+
+            const tempEl = document.getElementById('disp-target-temp');
+            tempEl.textContent = cfg.temp;
+            tempEl.className = `text-2xl sm:text-3xl font-black font-mono mt-1 block ${cfg.tempCls}`;
+
+            document.getElementById('disp-power-kw').textContent = `${activeKw} kW`;
+            document.getElementById('disp-cost-hour').textContent = `${costHour} MDL`;
+            document.getElementById('disp-tur-retur').textContent = cfg.turRetur;
+            document.getElementById('disp-steps').textContent = `${activeSteps} / ${model.steps} active`;
+            document.getElementById('disp-load-pct').textContent = `${pct}%`;
+
+            const bar = document.getElementById('disp-load-bar');
+            bar.style.width = `${pct}%`;
+            bar.className = `h-full rounded-full transition-all duration-300 ${cfg.barCls}`;
+
+            document.getElementById('disp-mode-desc').innerHTML = cfg.desc;
+        }
+
+        // ==========================================
+        // 4. CALCULATOR ROI & GRAFICE
+        // ==========================================
+        let lastRoiSummary = {};
+
+        function applyBuildingPreset() {
+            const type = document.getElementById('roi-building').value;
+            const areaEl = document.getElementById('roi-area');
+            const billEl = document.getElementById('roi-bill');
+            const bSel = document.getElementById('roi-boiler-select');
+
+            if (type === 'apartment') {
+                areaEl.value = 65; billEl.value = 2800; bSel.value = '14500';
+            } else if (type === 'house') {
+                areaEl.value = 110; billEl.value = 4200; bSel.value = '21900';
+            } else if (type === 'school') {
+                areaEl.value = 450; billEl.value = 21000; bSel.value = '46000';
+            } else {
+                areaEl.value = 180; billEl.value = 7600; bSel.value = '32500';
+            }
+            calculateROI();
+        }
+
+        function calculateROI() {
+            const area = parseInt(document.getElementById('roi-area').value, 10);
+            const monthlyBill = parseInt(document.getElementById('roi-bill').value, 10);
+            document.getElementById('roi-area-txt').textContent = `${area} m²`;
+            document.getElementById('roi-bill-txt').textContent = `${monthlyBill.toLocaleString('ro-MD')} MDL / lună`;
+
+            const hasIns = document.getElementById('roi-chk-insulation').checked;
+            const hasBoil = document.getElementById('roi-chk-boiler').checked;
+            const hasSol = document.getElementById('roi-chk-solar').checked;
+
+            const bSel = document.getElementById('roi-boiler-select');
+            const bPrice = parseInt(bSel.value, 10);
+            const bLabel = bSel.options[bSel.selectedIndex].text.split('—')[0].trim();
+
+            let invest = 1500; // Audit termografic
+            let saveRate = 0.05;
+
+            if (hasIns) {
+                invest += area * 140;
+                saveRate += 0.28;
+            }
+            if (hasBoil) {
+                invest += bPrice + 4500;
+                saveRate += 0.17;
+            }
+            if (hasSol) {
+                invest += area * 220;
+                saveRate += 0.22;
+            }
+            if (saveRate > 0.72) saveRate = 0.72;
+
+            const annualBefore = monthlyBill * 6;
+            const annualSave = Math.round(annualBefore * saveRate);
+            const annualAfter = annualBefore - annualSave;
+            const paybackYrs = annualSave > 0 ? invest / annualSave : 0;
+            const profit10 = annualSave * 10 - invest;
+            const co2 = ((area * 0.025) * (saveRate / 0.45)).toFixed(1);
+
+            document.getElementById('out-invest').textContent = `${invest.toLocaleString('ro-MD')} MDL`;
+            document.getElementById('out-savings').textContent = `${annualSave.toLocaleString('ro-MD')} MDL`;
+            document.getElementById('out-pct').textContent = `-${Math.round(saveRate * 100)}% la factură`;
+            document.getElementById('out-payback').textContent = paybackYrs > 0 ? `${paybackYrs.toFixed(1)} Ani` : 'N/A';
+            document.getElementById('out-months').textContent = paybackYrs > 0 ? `~${Math.round(paybackYrs * 12)} luni` : '-';
+            document.getElementById('out-profit10').textContent = `${profit10 >= 0 ? '+' : ''}${profit10.toLocaleString('ro-MD')} MDL`;
+            document.getElementById('out-co2').textContent = `-${co2} tone CO₂ / an`;
+
+            lastRoiSummary = {
+                area,
+                invest: `${invest.toLocaleString('ro-MD')} MDL`,
+                savings: `${annualSave.toLocaleString('ro-MD')} MDL (-${Math.round(saveRate * 100)}%)`,
+                payback: `${paybackYrs.toFixed(1)} ani`,
+                boiler: hasBoil ? bLabel : 'Fără cazan'
+            };
+
+            const ctx = document.getElementById('roiChartCanvas');
+            if (!ctx) return;
+
+            const labels = ['An 0', 'An 1', 'An 2', 'An 3', 'An 4', 'An 5', 'An 6', 'An 7', 'An 8', 'An 9', 'An 10'];
+            const arrWithout = [];
+            const arrWith = [];
+            let sumW = 0;
+            let sumWith = invest;
+
+            for (let y = 0; y <= 10; y++) {
+                arrWithout.push(Math.round(sumW));
+                arrWith.push(Math.round(sumWith));
+                const inf = Math.pow(1.04, y);
+                sumW += annualBefore * inf;
+                sumWith += annualAfter * inf;
+            }
+
+            if (roiChart) roiChart.destroy();
+            roiChart = new Chart(ctx.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Fără modernizare (Cost cumulat)',
+                            data: arrWithout,
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239,68,68,0.1)',
+                            borderWidth: 3,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Cu TermoScan & EcoCazan',
+                            data: arrWith,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16,185,129,0.15)',
+                            borderWidth: 3,
+                            tension: 0.3,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#cbd5e1', font: { family: 'Inter', size: 12 } } }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+                        y: {
+                            ticks: { color: '#94a3b8', callback: v => `${Math.round(v / 1000)}k` },
+                            grid: { color: 'rgba(148,163,184,0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderRMChart() {
+            const ctx = document.getElementById('rmBarChartCanvas');
+            if (!ctx) return;
+            if (rmChart) rmChart.destroy();
+
+            rmChart = new Chart(ctx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Clădire Neizolată RM', 'Media UE', 'După TermoScan + EcoCazan'],
+                    datasets: [{
+                        label: 'kWh / m² / an',
+                        data: [270, 180, 115],
+                        backgroundColor: ['#ef4444', '#38bdf8', '#10b981'],
+                        borderRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#cbd5e1', font: { size: 11 } }, grid: { display: false } },
+                        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+                    }
+                }
+            });
+        }
+
+        function transferCalcToForm() {
+            switchTab('problem', true);
+            const notes = document.getElementById('req-notes');
+            if (notes && lastRoiSummary.area) {
+                notes.value = `Configurație: Suprafață ${lastRoiSummary.area} m², Cazan: ${lastRoiSummary.boiler}, Investiție estimată: ${lastRoiSummary.invest}, Amortizare: ${lastRoiSummary.payback}.`;
+            }
+        }
+
+        function submitAuditRequest(e) {
+            e.preventDefault();
+            document.getElementById('m-name').textContent = document.getElementById('req-name').value;
+            document.getElementById('m-contact').textContent = `${document.getElementById('req-city').value} • ${document.getElementById('req-phone').value}`;
+            document.getElementById('m-pkg').textContent = document.getElementById('req-package').value;
+            document.getElementById('m-invest').textContent = lastRoiSummary.invest || '43.300 MDL';
+            document.getElementById('m-savings').textContent = lastRoiSummary.savings || '11.340 MDL (-45%)';
+            document.getElementById('m-roi').textContent = lastRoiSummary.payback || '3.8 ani';
+            document.getElementById('quote-modal').classList.remove('hidden');
+        }
+
+        function closeQuoteModal() {
+            document.getElementById('quote-modal').classList.add('hidden');
+        }
+
+        // Inițializare la încărcare
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMarkers();
+            selectMarkerDiagnostic('m1');
+            refreshBoilerTelemetry();
+            calculateROI();
+        });
+    </script>
+</body>
+</html>
